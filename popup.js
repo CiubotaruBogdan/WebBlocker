@@ -15,6 +15,16 @@ document.addEventListener('DOMContentLoaded', () => {
     endTime.value = data.endTime || '17:00';
   });
 
+  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    const url = tabs[0]?.url;
+    if (!url || url.startsWith('chrome://') || url.startsWith('chrome-extension://')) return;
+    try {
+      const hostname = new URL(url).hostname.replace(/^www\./, '');
+      siteInput.value = hostname;
+      siteInput.select();
+    } catch {}
+  });
+
   addBtn.addEventListener('click', addSite);
   siteInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') addSite(); });
 
