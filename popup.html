@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <title>WebBlocker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h1>WebBlocker</h1>
+
+    <div class="add-row">
+      <input type="text" id="siteInput" placeholder="ex: facebook.com" autocomplete="off" spellcheck="false" />
+      <button id="addBtn">Add</button>
+    </div>
+
+    <ul id="siteList"></ul>
+
+    <div class="divider"></div>
+
+    <div class="time-section">
+      <label class="check-label">
+        <input type="checkbox" id="timeEnabled" />
+        <span>Restricție orară</span>
+      </label>
+      <div id="timeInputs" class="time-inputs hidden">
+        <div class="time-row">
+          <span>De la</span>
+          <input type="time" id="startTime" />
+        </div>
+        <div class="time-row">
+          <span>Până la</span>
+          <input type="time" id="endTime" />
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
