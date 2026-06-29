@@ -15,14 +15,45 @@ document.addEventListener('DOMContentLoaded', () => {
     endTime.value = data.endTime || '17:00';
   });
 
+  const quickBlock = document.getElementById('quickBlock');
+  const quickBlockBtn = document.getElementById('quickBlockBtn');
+  const currentSiteSpan = document.getElementById('currentSite');
+
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
     const url = tabs[0]?.url;
     if (!url || url.startsWith('chrome://') || url.startsWith('chrome-extension://')) return;
+    let hostname;
     try {
-      const hostname = new URL(url).hostname.replace(/^www\./, '');
-      siteInput.value = hostname;
-      siteInput.select();
-    } catch {}
+      hostname = new URL(url).hostname.replace(/^www\./, '');
+    } catch { return; }
+
+    siteInput.value = hostname;
+    currentSiteSpan.textContent = hostname;
+    quickBlock.classList.remove('hidden');
+
+    chrome.storage.local.get(['sites'], (data) => {
+      const sites = data.sites || [];
+      if (sites.includes(hostname)) {
+        quickBlockBtn.classList.add('blocked');
+        quickBlockBtn.querySelector('.qb-label').textContent = 'Blocat';
+        quickBlockBtn.disabled = true;
+      }
+    });
+
+    quickBlockBtn.addEventListener('click', () => {
+      chrome.storage.local.get(['sites'], (data) => {
+        const sites = data.sites || [];
+        if (sites.includes(hostname)) return;
+        sites.push(hostname);
+        chrome.storage.local.set({ sites }, () => {
+          addSiteItem(hostname);
+          siteInput.value = '';
+          quickBlockBtn.classList.add('blocked');
+          quickBlockBtn.querySelector('.qb-label').textContent = 'Blocat';
+          quickBlockBtn.disabled = true;
+        });
+      });
+    });
   });
 
   addBtn.addEventListener('click', addSite);
